@@ -1,0 +1,119 @@
+<div class="relative flex w-full flex-col items-center gap-3.5 sm:gap-4">
+
+  <!-- BARRA SUPERIOR CON BOTÓN DE CIERRE -->
+  <div class="flex w-[min(360px,86vw,calc((100dvh-13.5rem)*5/7))] items-center justify-end sm:w-[min(350px,calc(100vw-7rem),calc((100dvh-11rem)*5/7))]">
+    <button type="button" class="z-30 flex h-11 w-11 items-center justify-center rounded-full bg-[#E76A24] text-2xl font-extrabold leading-none text-black shadow-lg transition active:scale-95 hover:rotate-90 hover:bg-orange-400" (click)="cerrarCarta()" aria-label="Cerrar carta" title="Cerrar carta">×</button>
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="flex w-full items-center justify-center gap-3 sm:gap-4">
+
+    <!-- ANTERIOR (ESCRITORIO / TABLETA) -->
+    <button type="button" class="hidden h-14 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-3xl text-white transition hover:scale-105 hover:border-[#E76A24] hover:bg-[#E76A24] hover:text-black disabled:cursor-not-allowed disabled:opacity-20 sm:flex" [disabled]="!puedeAnterior" (click)="mostrarAnterior()" aria-label="Personaje anterior">‹</button>
+
+    <!-- CARTA 3D PROPORCIONAL 5:7 -->
+    <div class="carta-escenario aspect-[5/7] w-[min(360px,86vw,calc((100dvh-13.5rem)*5/7))] shrink-0 sm:w-[min(350px,calc(100vw-7rem),calc((100dvh-11rem)*5/7))]" #escenario role="button" tabindex="0" [attr.aria-label]="'Cambiar vista de la carta de ' + personaje.name" (click)="alternarVista()" (keydown.enter)="alternarVista()" (keydown.space)="alternarVista(); $event.preventDefault()" (pointermove)="moverMouse($event, escenario)" (pointerleave)="restablecerMouse(escenario)">
+
+      <!-- ROTACIÓN AUTOMÁTICA -->
+      <div class="carta-cuerpo h-full w-full" [class.pausada]="animacionPausada()">
+
+        <!-- INCLINACIÓN DEL MOUSE -->
+        <div class="carta-inclinacion h-full w-full">
+
+          <!-- VOLTEO MANUAL -->
+          <div class="carta-volteo h-full w-full" [class.vista-reverso]="vistaReverso()">
+
+            <!-- FRENTE -->
+            <article class="carta-cara carta-frente flex flex-col overflow-hidden rounded-2xl border-2 border-white/20 bg-[#010000] p-4 shadow-2xl sm:p-5" aria-label="Frente de la carta">
+
+              <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-[#D8D8D8]">
+                @if (imagenDisponible()) {
+                  <img [src]="personaje.image" [alt]="'Imagen de ' + personaje.name" draggable="false" (error)="manejarErrorImagen()" class="h-full w-full select-none object-contain p-2"/>
+                } @else {
+                  <span class="px-2 text-center text-sm font-extrabold text-black">IMAGEN NO DISPONIBLE</span>
+                }
+              </div>
+
+              <div class="flex min-h-14 items-center justify-center pt-3 text-center">
+                <h2 class="fuente-titulo line-clamp-2 break-words text-xl uppercase leading-snug text-[#E76A24]">{{ personaje.name }}</h2>
+              </div>
+
+            </article>
+
+            <!-- REVERSO -->
+            <article class="carta-cara carta-reverso flex flex-col overflow-hidden rounded-2xl border-2 border-white/20 bg-[#010000] p-4 shadow-2xl sm:p-5" aria-label="Reverso de la carta">
+
+              <div class="flex flex-col gap-1.5 border-b border-white/15 pb-3 text-center">
+                <h2 class="fuente-titulo line-clamp-2 break-words text-xl uppercase leading-snug text-white">{{ personaje.name }}</h2>
+                <span class="text-[9px] font-bold tracking-[0.15em] text-white/60">INFORMACIÓN DEL PERSONAJE</span>
+              </div>
+
+              <!-- ESTADÍSTICAS -->
+              <div class="flex flex-col gap-2.5 py-3 sm:gap-3 sm:py-3.5">
+
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="fuente-titulo shrink-0 text-xs text-white">KI</span>
+                  <strong class="fuente-titulo break-words text-right text-xs text-[#E76A24]">{{ personaje.ki || 'No disponible' }}</strong>
+                </div>
+
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="fuente-titulo shrink-0 text-xs text-white">MAX KI</span>
+                  <strong class="fuente-titulo break-words text-right text-xs text-[#E76A24]">{{ personaje.maxKi || 'No disponible' }}</strong>
+                </div>
+
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="fuente-titulo shrink-0 text-xs text-white">RAZA</span>
+                  <strong class="fuente-titulo break-words text-right text-xs text-[#E76A24]">{{ personaje.race || 'No disponible' }}</strong>
+                </div>
+
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="fuente-titulo shrink-0 text-xs text-white">GÉNERO</span>
+                  <strong class="fuente-titulo break-words text-right text-xs text-[#E76A24]">{{ personaje.gender || 'No disponible' }}</strong>
+                </div>
+
+              </div>
+
+              <!-- DESCRIPCIÓN -->
+              <section class="flex min-h-0 flex-1 flex-col">
+                <h3 class="fuente-titulo mb-2 text-xs text-white">DESCRIPCIÓN</h3>
+                <p class="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 text-justify text-xs leading-relaxed text-white">{{ personaje.description || 'Sin descripción disponible.' }}</p>
+              </section>
+
+            </article>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- SIGUIENTE (ESCRITORIO / TABLETA) -->
+    <button type="button" class="hidden h-14 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-3xl text-white transition hover:scale-105 hover:border-[#E76A24] hover:bg-[#E76A24] hover:text-black disabled:cursor-not-allowed disabled:opacity-20 sm:flex" [disabled]="!puedeSiguiente" (click)="mostrarSiguiente()" aria-label="Personaje siguiente">›</button>
+
+  </div>
+
+  <!-- NAVEGACIÓN TÁCTIL EN CELULAR -->
+  <div class="flex w-[min(360px,86vw,calc((100dvh-13.5rem)*5/7))] items-center gap-3 sm:hidden">
+    <button type="button" class="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/15 text-sm font-extrabold tracking-wider text-white transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-25" [disabled]="!puedeAnterior" (click)="mostrarAnterior()" aria-label="Personaje anterior">
+      <span class="text-xl leading-none">‹</span> ANTERIOR
+    </button>
+    <button type="button" class="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/15 text-sm font-extrabold tracking-wider text-white transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-25" [disabled]="!puedeSiguiente" (click)="mostrarSiguiente()" aria-label="Personaje siguiente">
+      SIGUIENTE <span class="text-xl leading-none">›</span>
+    </button>
+  </div>
+
+  <!-- CONTROLES -->
+  <div class="flex flex-col items-center gap-2 px-2 text-center">
+    <label class="inline-flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-full bg-white/10 px-4 py-2">
+      <input type="checkbox" role="switch" class="peer sr-only" [checked]="!animacionPausada()" (change)="alternarAnimacion()" aria-label="Rotación automática de la tarjeta"/>
+      <span class="relative h-7 w-12 rounded-full bg-gray-700 transition-colors peer-focus-visible:outline-none peer-focus-visible:ring-4 peer-focus-visible:ring-orange-300 peer-checked:bg-[#E76A24] after:absolute after:start-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-transform after:content-[''] peer-checked:after:translate-x-5"></span>
+      <span class="text-xs font-bold tracking-wider text-white">
+        {{ animacionPausada() ? 'ROTACIÓN PAUSADA' : 'ROTACIÓN ACTIVA' }}
+      </span>
+    </label>
+    <p class="max-w-xs text-[10px] font-bold leading-relaxed tracking-wider text-white/70 sm:max-w-none">MUEVE EL MOUSE PARA INCLINAR · TOCA O HAZ CLIC EN LA CARTA PARA VOLTEARLA</p>
+  </div>
+
+</div>

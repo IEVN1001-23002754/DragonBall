@@ -1,0 +1,92 @@
+/* ESCENARIO 3D --------------------------------------------------------------------- */
+.carta-escenario 
+{
+  perspective: 1400px;
+  --rotacion-x: 0deg;
+  --rotacion-y: 0deg;
+  cursor: pointer;
+}
+
+/* ROTACIÓN AUTOMÁTICA -------------------------------------------------------------- */
+.carta-cuerpo 
+{
+  position: relative;
+  transform-style: preserve-3d;
+  animation: giro-carta 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.carta-cuerpo.pausada 
+{
+  animation-play-state: paused;
+}
+
+/* INCLINACIÓN DEL MOUSE ------------------------------------------------------------ */
+.carta-inclinacion 
+{
+  position: relative;
+  transform-style: preserve-3d;
+
+  transform:
+    rotateX(var(--rotacion-x))
+    rotateY(var(--rotacion-y));
+
+  transition: transform 0.2s ease-out;
+  will-change: transform;
+}
+
+/* VOLTEO MANUAL -------------------------------------------------------------------- */
+.carta-volteo 
+{
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 4s cubic-bezier(0.2, 1.2, 0.2, 1.2);
+}
+
+.carta-volteo.vista-reverso 
+{
+  transform: rotateY(180deg);
+}
+
+/* CARAS ----------------------------------------------------------------------------- */
+.carta-cara 
+{
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* REVERSO --------------------------------------------------------------------------- */
+.carta-reverso 
+{
+  transform: rotateY(180deg);
+}
+
+/* ROTACIÓN AUTOMÁTICA --------------------------------------------------------------- */
+@keyframes giro-carta 
+{
+  0%, 25% { transform: rotateY(0deg); }
+  50%, 75% { transform: rotateY(180deg);}
+  100% { transform: rotateY(360deg); }
+}
+
+/* ACCESIBILIDAD --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) 
+{
+  .carta-cuerpo 
+  {
+    animation: none;
+  }
+
+  .carta-volteo 
+  {
+    transition-duration: 4s;
+  }
+
+  .carta-inclinacion 
+  {
+    transition-duration: 4s;
+  }
+
+}

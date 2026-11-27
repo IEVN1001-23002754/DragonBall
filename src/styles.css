@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+@import "flowbite/src/themes/default";
+
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
+
+:root 
+{
+  --color-naranja: #E76A24;
+  --color-azul: #1C1595;
+  --color-negro: #010000;
+  --color-blanco: #E7E5E8;
+
+  --fuente-titulos: "Dela Gothic One", sans-serif;
+  --fuente-textos: "Montserrat", sans-serif;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    min-height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--color-negro);
+    color: var(--color-blanco);
+    font-family: var(--fuente-textos);
+  }
+
+  button {
+    font-family: inherit;
+  }
+}
+
+.fuente-titulo 
+{
+  font-family: var(--fuente-titulos);
+}

@@ -1,0 +1,187 @@
+<div class="min-h-screen overflow-x-hidden bg-[#010000] text-[#E7E5E8]">
+
+  <!-- ENCABEZADO -->
+  <header class="flex h-20 items-center justify-center bg-[#010000] px-4 sm:h-24 sm:px-8">
+    <img src="/imagenes/Dragon_Ball_Z_logo.svg" alt="Dragon Ball Z" class="h-12 w-auto object-contain sm:h-14"/>
+  </header>
+
+  <!-- PORTADA -->
+  <section class="flex w-full items-center justify-center bg-[#010000] lg:h-[calc(100vh-6rem)]">
+    <img src="/imagenes/portada.png" alt="Ilustración principal de Dragon Ball" class="max-h-[42vh] w-full object-contain object-center sm:max-h-[58vh] lg:h-full lg:max-h-none"/>
+  </section>
+
+  <!-- GALERÍA -->
+  <main id="galeria" class="min-h-[600px] bg-[#1C1595] px-4 py-8 sm:px-8 sm:py-14 lg:px-[6%]">
+    <div class="mx-auto w-full max-w-[1580px]">
+
+      <!-- TÍTULO -->
+      <header class="mb-6 sm:mb-9">
+        <span class="block text-xs font-extrabold tracking-[0.24em] text-orange-300">UNIVERSO DRAGON BALL</span>
+        <h1 class="fuente-titulo mt-2 text-2xl leading-snug text-[#E7E5E8] sm:text-3xl lg:text-4xl">GALERÍA DE PERSONAJES</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">Explora y descubre a los personajes del universo Dragon Ball.</p>
+      </header>
+
+      <!-- FILTROS -->
+      <section class="mb-7 grid grid-cols-1 gap-4 rounded-2xl border border-white/15 bg-black/35 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_270px_auto] lg:items-end lg:gap-5" aria-label="Filtros de personajes">
+
+        <div class="min-w-0 space-y-2">
+          <label for="buscar-personaje" class="block text-xs font-extrabold tracking-[0.14em] text-white">BUSCAR PERSONAJE</label>
+
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <input id="buscar-personaje" type="search" placeholder="Buscar por nombre o raza..." [value]="terminoBusqueda()" (input)="actualizarBusqueda($event)" (keydown.enter)="aplicarFiltros()" class="block h-12 w-full rounded-xl border border-gray-600 bg-gray-800 px-4 text-base text-white placeholder-gray-400 focus:border-orange-500 focus:ring-orange-500"/>
+
+            <button type="button" [disabled]="cargando()" (click)="aplicarFiltros()" aria-label="Buscar personajes" class="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2.5 rounded-xl bg-[#E76A24] px-6 text-sm font-extrabold tracking-wider text-[#010000] transition active:scale-[0.98] hover:-translate-y-0.5 hover:bg-orange-400 hover:shadow-lg hover:shadow-orange-900/30 disabled:cursor-wait disabled:opacity-50 sm:w-auto sm:text-xs">
+              <svg class="h-5 w-5 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-4-4"/>
+              </svg>
+              BUSCAR
+            </button>
+          </div>
+        </div>
+
+        <div class="min-w-0 space-y-2">
+          <label for="seleccionar-raza" class="block text-xs font-extrabold tracking-[0.14em] text-white">FILTRAR POR RAZA</label>
+
+          <select id="seleccionar-raza" [value]="razaSeleccionada()" (change)="cambiarRaza($event)" [disabled]="cargando()" class="block h-12 w-full rounded-xl border border-gray-600 bg-gray-800 px-4 text-base text-white focus:border-orange-500 focus:ring-orange-500 disabled:opacity-50">
+            <option value="">Todas las razas</option>
+
+            @for (raza of razas; track raza.valor) 
+            {
+              <option [value]="raza.valor">{{ raza.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <button type="button" [disabled]="cargando()" (click)="limpiarFiltros()" class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-white/25 px-5 text-xs font-extrabold tracking-wider text-white transition active:scale-[0.98] hover:border-orange-500 hover:bg-orange-500/10 hover:text-orange-300 disabled:cursor-wait disabled:opacity-50 lg:w-auto">
+          LIMPIAR FILTROS
+          <span class="text-base leading-none" aria-hidden="true">↺</span>
+        </button>
+
+      </section>
+
+      <!-- ESTADO DE RESULTADOS -->
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-extrabold tracking-[0.15em] text-white/85">
+          {{ modoFiltrado() ? 'RESULTADOS DE BÚSQUEDA' : 'PERSONAJES DISPONIBLES' }}
+        </span>
+
+        @if (modoFiltrado()) {
+          <span class="rounded-lg border border-orange-400/35 bg-orange-500/15 px-3 py-1.5 text-[11px] font-bold tracking-wider text-orange-300">FILTROS ACTIVOS</span>
+        }
+      </div>
+
+      <!-- CARGA -->
+      @if (cargando()) {
+        <div class="flex min-h-[300px] flex-col items-center justify-center gap-4 text-center sm:min-h-[360px]">
+          <div class="h-12 w-12 animate-spin rounded-full border-4 border-white/20 border-t-[#E76A24]"></div>
+          <h3 class="fuente-titulo text-lg">CARGANDO PERSONAJES</h3>
+          <p class="text-sm text-white/80">Consultando Dragon Ball API...</p>
+        </div>
+      }
+
+      <!-- ERROR -->
+      @else if (error()) 
+      {
+        <div class="flex min-h-[300px] flex-col items-center justify-center gap-4 px-2 text-center sm:min-h-[360px]">
+          <h3 class="fuente-titulo text-lg">NO SE PUDO CARGAR LA INFORMACIÓN</h3>
+          <p class="max-w-md text-sm leading-relaxed text-white/80">{{ error() }}</p>
+          <button type="button" (click)="reintentar()" class="min-h-12 rounded-xl bg-[#E76A24] px-7 py-3 text-xs font-extrabold tracking-wider text-black transition active:scale-[0.98] hover:bg-orange-400 hover:shadow-lg">VOLVER A INTENTAR</button>
+        </div>
+      }
+
+      <!-- SIN RESULTADOS -->
+      @else if (personajes().length === 0) {
+        <div class="flex min-h-[300px] flex-col items-center justify-center gap-4 px-2 text-center sm:min-h-[360px]">
+          <h3 class="fuente-titulo text-lg">NO SE ENCONTRARON PERSONAJES</h3>
+          <p class="max-w-md text-sm leading-relaxed text-white/80">Prueba con otro nombre o selecciona una raza diferente.</p>
+          <button type="button" (click)="limpiarFiltros()" class="min-h-12 rounded-xl bg-[#E76A24] px-7 py-3 text-xs font-extrabold tracking-wider text-black transition active:scale-[0.98] hover:bg-orange-400">MOSTRAR TODOS LOS PERSONAJES</button>
+        </div>
+      }
+
+      <!-- TARJETAS -->
+      @else 
+      {
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7">
+          @for (personaje of personajes(); track personaje.id) 
+          {
+            <button type="button" (click)="seleccionarPersonaje(personaje)" [attr.aria-label]="'Consultar información de ' + personaje.name" class="group flex min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-white/15 bg-[#010000] p-4 text-center transition duration-300 active:scale-[0.99] hover:-translate-y-2 hover:border-[#E76A24] hover:shadow-xl hover:shadow-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E76A24]">
+
+              <div class="flex h-64 w-full items-center justify-center overflow-hidden rounded-xl bg-[#D8D8D8] sm:h-60 lg:h-[260px]">
+                @if (!imagenesNoDisponibles().includes(personaje.id)) 
+                {
+                  <img [src]="personaje.image" [alt]="'Personaje ' + personaje.name" loading="lazy" (error)="manejarErrorImagen(personaje.id)" class="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105"/>
+                } 
+                @else 
+                {
+                  <span class="px-2 text-xs font-extrabold text-black">IMAGEN NO DISPONIBLE</span>
+                }
+              </div>
+
+              <div class="flex flex-1 flex-col items-center justify-center gap-2 px-2 pt-4 pb-1">
+                <h2 class="fuente-titulo line-clamp-2 break-words text-lg uppercase leading-snug text-[#E76A24] sm:text-base lg:text-lg">{{ personaje.name }}</h2>
+                <span class="inline-flex items-center gap-1 rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-extrabold tracking-[0.14em] text-white/90 transition group-hover:bg-[#E76A24] group-hover:text-black sm:bg-transparent sm:px-0 sm:py-0 sm:text-[10px] sm:text-white/65 sm:group-hover:bg-transparent sm:group-hover:text-white">VER INFORMACIÓN ↗</span>
+              </div>
+
+            </button>
+          }
+        </div>
+
+        <!-- PAGINACIÓN -->
+        @if (totalPaginas() > 1) 
+        {
+          <nav class="mx-auto mt-10 flex w-full max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/35 p-3.5 sm:mt-14 sm:w-fit sm:p-4" aria-label="Paginación de personajes">
+            <button type="button" (click)="primeraPagina()" [disabled]="paginaActual() === 1 || cargando()" aria-label="Primera página" class="hidden h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-black px-4 text-xs font-extrabold tracking-wider text-white transition hover:-translate-y-0.5 hover:border-[#E76A24] hover:bg-[#E76A24] hover:text-black disabled:cursor-not-allowed disabled:opacity-30 sm:inline-flex">« PRIMERA</button>
+            <button type="button" (click)="paginaAnterior()" [disabled]="paginaActual() === 1 || cargando()" aria-label="Página anterior" class="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-black px-4 text-xs font-extrabold tracking-wider text-white transition active:scale-95 hover:-translate-y-0.5 hover:border-[#E76A24] hover:bg-[#E76A24] hover:text-black disabled:cursor-not-allowed disabled:opacity-30">‹ ANTERIOR</button>
+
+            <div class="flex items-center gap-1.5">
+              @for (pagina of paginasVisibles(); track pagina) 
+              {
+                <button type="button" (click)="irAPagina(pagina)" [disabled]="cargando()" [class.bg-[#E76A24]]="pagina === paginaActual()" [class.text-black]="pagina === paginaActual()" [class.border-[#E76A24]]="pagina === paginaActual()" [attr.aria-current]="pagina === paginaActual() ? 'page' : null" class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-transparent text-sm font-extrabold text-white transition active:scale-95 hover:-translate-y-0.5 hover:border-[#E76A24] hover:bg-orange-500/20 disabled:cursor-wait">{{ pagina }}</button>
+              }
+            </div>
+
+            <button type="button" (click)="paginaSiguiente()" [disabled]="paginaActual() === totalPaginas() || cargando()" aria-label="Página siguiente" class="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-black px-4 text-xs font-extrabold tracking-wider text-white transition active:scale-95 hover:-translate-y-0.5 hover:border-[#E76A24] hover:bg-[#E76A24] hover:text-black disabled:cursor-not-allowed disabled:opacity-30">SIGUIENTE ›</button>
+            <button type="button" (click)="ultimaPagina()" [disabled]="paginaActual() === totalPaginas() || cargando()" aria-label="Última página" class="hidden h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-black px-4 text-xs font-extrabold tracking-wider text-white transition hover:-translate-y-0.5 hover:border-[#E76A24] hover:bg-[#E76A24] hover:text-black disabled:cursor-not-allowed disabled:opacity-30 sm:inline-flex">ÚLTIMA »</button>
+          </nav>
+          <p class="mt-3.5 text-center text-xs font-extrabold tracking-[0.18em] text-white/75">PÁGINA {{ paginaActual() }} DE {{ totalPaginas() }}</p>
+        }
+      }
+    </div>
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="flex flex-col items-center justify-center gap-3 bg-black px-4 py-7 text-center sm:min-h-[90px] sm:flex-row sm:justify-between sm:px-[7%] sm:py-4">
+    <img src="/imagenes/Dragon_Ball_Z_logo.svg" alt="Dragon Ball Z" class="h-11 w-auto object-contain"/>
+    <p class="text-xs font-extrabold tracking-[0.15em] text-white">PÁRAMO JULIA · IEVN1001 · WEB - PWA</p>
+  </footer>
+
+  <!-- MODAL DE PERSONAJE -->
+  @if (modalAbierto()) 
+  {
+    <div class="fixed inset-0 z-[1000] flex min-h-dvh items-center justify-center overflow-y-auto overscroll-contain bg-black/88 px-2 py-4 backdrop-blur-md animate-[modal-in_.25s_ease] sm:p-6" (click)="cerrarCarta()">
+      <section class="relative flex w-full max-w-[98vw] items-center justify-center sm:max-w-[500px]" role="dialog" aria-modal="true" aria-label="Información del personaje" (click)="$event.stopPropagation()">
+        @if (cargandoDetalle()) 
+        {
+          <div class="flex min-h-[300px] flex-col items-center justify-center gap-4 text-center">
+            <div class="h-12 w-12 animate-spin rounded-full border-4 border-white/20 border-t-[#E76A24]"></div>
+            <h3 class="fuente-titulo text-lg">PREPARANDO CARTA</h3>
+            <p class="text-sm text-white/80">Recuperando información del personaje...</p>
+          </div>
+        }
+        @else if (errorDetalle()) 
+        {
+          <div class="flex min-h-[300px] flex-col items-center justify-center gap-4 px-4 text-center">
+            <h3 class="fuente-titulo text-lg">NO FUE POSIBLE CARGAR LA CARTA</h3>
+            <p class="text-sm leading-relaxed text-white/80">{{ errorDetalle() }}</p>
+            <button type="button" (click)="reintentarDetalle()" class="min-h-12 rounded-xl bg-[#E76A24] px-7 py-3 text-xs font-extrabold tracking-wider text-black transition hover:bg-orange-400">REINTENTAR</button>
+          </div>
+        }
+        @else if (personajeSeleccionado()) 
+        {
+          <app-carta-personaje class="w-full" [personaje]="personajeSeleccionado()!" [puedeAnterior]="puedeAnterior()" [puedeSiguiente]="puedeSiguiente()" (anterior)="cambiarPersonaje(-1)" (siguiente)="cambiarPersonaje(1)" (cerrar)="cerrarCarta()"/>
+        }
+      </section>
+    </div>
+  }
+</div>
