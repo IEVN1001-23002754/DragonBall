@@ -1,4 +1,4 @@
-name: DragonBall
+name: Desplegar PWA DragonBall
 
 on:
   push:
@@ -36,8 +36,11 @@ jobs:
       - name: Compilar Angular para GitHub Pages
         run: npx ng build --base-href=/DragonBall/
 
+      - name: Verificar carpeta compilada
+        run: ls -la dist/DragonBall/browser
+
       - name: Subir artefacto de Pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist/DragonBall/browser
 
