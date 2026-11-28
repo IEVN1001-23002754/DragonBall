@@ -36,12 +36,10 @@ jobs:
       - name: Compilar Angular para GitHub Pages
         run: npx ng build --base-href=/DragonBall/
 
-      - name: Verificar carpeta compilada
-        run: ls -la dist/DragonBall/browser
-
       - name: Subir artefacto de Pages
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages
           path: dist/DragonBall/browser
 
       - name: Desplegar en GitHub Pages
